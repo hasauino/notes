@@ -8,10 +8,10 @@ const darkCodeTheme = require('prism-react-renderer/themes/dracula');
 const config = {
   title: 'My Notes',
   tagline: 'My Notes',
-  url: 'https://hasauino.github.io/',
+  url: 'https://hassan.umari.dev',
   baseUrl: '/notes/',
   onBrokenLinks: 'throw',
-  onBrokenMarkdownLinks: 'warn',
+  onBrokenMarkdownLinks: 'throw',
   favicon: 'img/favicon.ico',
   trailingSlash: false,
 
@@ -38,7 +38,7 @@ const config = {
           // Please change this to your repo.
           // Remove this to remove the "edit this page" links.
           editUrl:
-            'https://github.com/hasauino/notes/edit/master/',
+            'https://github.com/hasauino/notes/edit/main/',
           routeBasePath: '/',
         },
         blog: false,
@@ -70,6 +70,7 @@ const config = {
       prism: {
         theme: lightCodeTheme,
         darkTheme: darkCodeTheme,
+        additionalLanguages: ['cmake', 'ini'],
       },
     }),
 };

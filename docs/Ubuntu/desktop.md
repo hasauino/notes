@@ -1,22 +1,15 @@
 # Desktop
 
+## Desktop entries
 
+To make a program appear in the applications window, add a `.desktop` file to one of:
 
+- `~/.local/share/applications` (recommended, no root needed)
+- `/usr/share/applications`
 
+No `chmod +x` needed. Example:
 
-## Desktop Entry
-
-- desktop entries are stored in:
-  - `~/.local/share/applications` (recommended here, no root access needed)
-  - `/usr/share/applications`
-
-- They have `.desktop` extensions. No need to `chmod +x`. Once an entry is added to one of the above locations
-
-  the app should appear in the "Show applications window"
-
-- Example file:
-
-```
+```ini
 [Desktop Entry]
 Version=1.0
 Type=Application
@@ -26,4 +19,3 @@ Name=vscode
 Comment=run vs code
 Icon=/home/hassan/programs/code/resources/app/resources/linux/code.png
 ```
-

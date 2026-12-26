@@ -1,19 +1,18 @@
 # APT
 
+## Fix the apt-key deprecation warning
 
+```
+Key is stored in legacy trusted.gpg keyring (/etc/apt/trusted.gpg), see the DEPRECATION section in apt-key(8) for details.
+```
 
-## Fix apt key deprecation warning
+It appears when a key is in the old shared file, instead of its own file in `/etc/apt/trusted.gpg.d/`.
 
-- list apt keys
+1. Find the key: `sudo apt-key list`
+2. Move it to its own file, using the last 8 characters of its fingerprint:
 
-  ```bash
-  sudo apt-key list
-  ```
+   ```bash
+   sudo apt-key export <LAST_8_CHARS> | sudo gpg --dearmor -o /etc/apt/trusted.gpg.d/<name>.gpg
+   ```
 
-- Each key has a file in `etc/apt/trusted.gpg.d`, if not , the warning appears: 
-
-  ```
-  Key is stored in legacy trusted.gpg keyring (/etc/apt/trusted.gpg), see the DEPRECATION section in apt-key(8) for details.
-  ```
-
-- Fix: https://askubuntu.com/a/1409732/1141857
+[Source](https://askubuntu.com/a/1409732/1141857)

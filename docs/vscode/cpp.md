@@ -1,65 +1,39 @@
-#  C++
+# C++
 
+## IntelliSense
 
+<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>, then `C/C++: Edit Configurations (UI)`. The C++ standard is set there as well. See the [docs](https://code.visualstudio.com/docs/cpp/config-linux).
 
-## IntelliSense Configurations (C/C++ plugin)
-
-- <kbd>ctrl</kbd>+<kbd>shift</kbd>+<kbd>p</kbd>, search of `C/C++ Edit configurations (UI)`. You can change C++ standard there as well
-
-https://code.visualstudio.com/docs/cpp/config-linux
-
-
-
-## C++ Configuration
+`.vscode/c_cpp_properties.json`:
 
 ```json
 {
     "configurations": [
         {
             "name": "Linux",
-            "includePath": [
-                "${workspaceFolder}/**"
-            ],
-            "defines": [],
+            "includePath": ["${workspaceFolder}/**"],
             "compilerPath": "/usr/bin/g++",
             "cStandard": "c17",
-            "intelliSenseMode": "linux-clang-x64",
-            "compileCommands": "${config:cmake.buildDirectory}/compile_commands.json",
-            "configurationProvider": "ms-vscode.makefile-tools"
+            "cppStandard": "c++17",
+            "intelliSenseMode": "linux-gcc-x64",
+            "compileCommands": "${config:cmake.buildDirectory}/compile_commands.json"
         }
     ],
     "version": 4
 }
 ```
 
-
-
-this line:
-
-```json
-"compileCommands": "${config:cmake.buildDirectory}/compile_commands.json",
-```
-
-will allow vs code to navigate and fine project header files.
-
-this line:
-
-```json
-"compilerPath": "/usr/bin/g++",
-```
-
-allows vscode to find C++ standard library recognized by the compiler.
-
-
+- `compileCommands` lets VS Code find the project's headers. CMake writes the file with `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON`.
+- `compilerPath` lets it find the standard library.
 
 ## Formatting
 
-After installing C++ extension, you can add `.clang-format` to the workspace, or define it globally somewhere else. To define it globally: 
-
-- Go to settings and search for `clang_format_style`
-- define the path to your Clang file, example:
+Add a `.clang-format` file to the workspace. For a global one, search the settings for `clang_format_style` and set its path:
 
 ```
 file:/home/hassan/.clang-format
 ```
 
+## Debugging
+
+See [Debugging with GDB in VS Code](../C++/02-oop/05-debugging.md#in-vs-code).

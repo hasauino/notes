@@ -1,88 +1,67 @@
-# Thirdparty
+---
+sidebar_position: 2
+---
 
-There are several ways for using thirdparty libraries in a C++ (CMake) project. Here is some of the common ways people use.
+# Third-Party Libraries
 
+| Method | Good | Bad |
+| --- | --- | --- |
+| Header-only | Just copy the files | Recompiled everywhere, slow builds |
+| System install | Simple, `find_package` just works | One version for the whole system |
+| `FetchContent` | Pinned version, nothing to install | Builds the library from source |
+| Package manager (Conan) | Versions and binaries managed for you | One more tool, not every library is available |
 
+For anything beyond a small project, a package manager is the best option.
 
-## 1. Header-only libraries
+## Header-only
 
-These are easy to use. Just copy the header files and place them in your project next to your own header files.
+Copy the headers next to your own. Each target that uses them compiles its own copy, which costs build time and binary size.
 
-This method is slow in development, as you have to compile the header library everytime, and the size of your targets becomes big. Suppose you have to executables that use the same header library, both of them will have a copy of the library (compiled), which is bad.
+## System install and `find_package`
 
- 
-
-## 2. By Installing in your system
-
-Another way, is to [install](./basics#install--unisntall) the thirdparty package so it becomes available for the compiler, similar to the standard library for example (in system libraries). Then, in your `CMakeLists.txt` you use [find_package()](https://cmake.org/cmake/help/latest/command/find_package.html) CMake function. `find_package()` will search in multiple places including your system libraries.
-
-
-
-#### Example: OpenCV in Ubuntu
-
-One can install OpenCV library (it also come with executables/tools) using:
+[Install](./basics.md#install-and-uninstall) the library, then let [`find_package()`](https://cmake.org/cmake/help/latest/command/find_package.html) locate it. For example, OpenCV on Ubuntu:
 
 ```bash
-sudo apt install libopencv-dev
+sudo apt install libopencv-dev   # naming convention: lib<name>-dev
 ```
-
-:::tip Note
-
-There is a convention to name libraries this way, i.e. `lib<package name>-dev`
-
-:::
-
-Then, your `CMakeLists.txt` file can be as follows:
 
 ```cmake
-cmake_minimum_required(VERSION 2.8)
-project( Terimg )
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+cmake_minimum_required(VERSION 3.16)
+project(terimg LANGUAGES CXX)
 
-# here we include OpenCV cmake file
-find_package( OpenCV REQUIRED )
-include_directories( ${OpenCV_INCLUDE_DIRS} ${CMAKE_CURRENT_SOURCE_DIR}/include)
+find_package(OpenCV REQUIRED)
 
-add_executable( terimg main.cpp converter.cpp)            
-target_link_libraries( terimg ${OpenCV_LIBS} )
-
+add_executable(terimg main.cpp converter.cpp)
+target_include_directories(terimg PRIVATE include ${OpenCV_INCLUDE_DIRS})
+target_link_libraries(terimg PRIVATE ${OpenCV_LIBS})
 ```
 
-In the above snippet, `OpenCV_INCLUDE_DIRS` and `OpenCV_LIBS` are defined by the CMake file that was included/executed when we add the `find_package(OpenCV REQUIRED)` line.
+`OpenCV_INCLUDE_DIRS` and `OpenCV_LIBS` are set by the CMake file that `find_package` runs.
 
-This method is bad as it will clutter your system libraries.
-
-
-
-## 3. Using cmake file of other packages
-
-Another common way, is to add the cmake files of thirdparty packages to your project, and use `find_package()` to include them.
-
-Example:
-
-Check the following snippet from this [CMakeLists.txt](https://github.com/udacity/CppND-Route-Planning-Project/blob/39460d05c2f28e1e5b83a1dfb2d8cddcfa20cb65/CMakeLists.txt) file:
+If a library does not come with such a file, add a `Find<Name>.cmake` to your project and tell CMake where to look:
 
 ```cmake
-# Add the path of the cmake files to the CMAKE_MODULE_PATH
-set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${CMAKE_SOURCE_DIR}/cmake)
+list(APPEND CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/cmake)
 ```
 
-This tells `CMake` to look for cmake files of thirdparty packages inside the local folder :file_folder: `cmake`. The full project can be found [here](https://github.com/udacity/CppND-Route-Planning-Project/tree/39460d05c2f28e1e5b83a1dfb2d8cddcfa20cb65). Notice the folder structure and the use of git submodules to include the source files of the thirdparty packages.
+[Example](https://github.com/udacity/CppND-Route-Planning-Project/tree/39460d05c2f28e1e5b83a1dfb2d8cddcfa20cb65), which also adds the library sources as git submodules.
 
+## `FetchContent`
 
+Downloads the source when configuring and builds it with your project:
 
-This method is nice, many thirdparty packages provide cmake files to be used, but some of them don't.
+```cmake
+include(FetchContent)
+FetchContent_Declare(fmt
+  GIT_REPOSITORY https://github.com/fmtlib/fmt.git
+  GIT_TAG 11.0.2)
+FetchContent_MakeAvailable(fmt)
 
+target_link_libraries(example PRIVATE fmt::fmt)
+```
 
+## Conan
 
-## 4. Using a Package Manager: Conan
+[Conan](https://docs.conan.io) is a package manager with a client (the `conan` command) and servers that host the packages. List your dependencies in a recipe (`conanfile.txt` or `conanfile.py`). Conan fetches them and generates the files that CMake needs.
 
-Conan is a popular C++ package manager (can be abused to package many other things, Python, npm, etc..). Similar to other package managers, it consists of a remote server (called conan artifactory) hosting all Conan projects (thirdparty packages), and a client tool (conan CLI tool) that allows for fetching remote packages and compiling against them.
-
-In your project, one needs to add an additional file call "Conan recipe", which defines your dependencies (and much more configs and meta data about your package). Then, the `conan` CLI tool can be used generate CMake files which you can include in your project `CMakeLists.txt` file.
-
-Check this [example project](https://github.com/hasauino/cpp_template)  
-
-
-
-This method is bay far the best. But Not all thirparty libraries are published as a Conan package. You also need to learn about [Conan](https://docs.conan.io)
+[Example project](https://github.com/hasauino/cpp_template)

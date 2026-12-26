@@ -1,77 +1,60 @@
+---
+sidebar_position: 1
+---
+
 # Basics
 
-CMake is a tool that generates Makefiles from a given `CmakeLists.txt` file. Once `Cmake` is invoked for a given directory, `cmake` will search for `CMakeLists.txt` file in that directory, and will generate the Makefiles. The user can then invoke make to build the project. The generated Make files will do every step of the build process: compiling into object files and linking (by invoking configured/default compiler).
+CMake reads `CMakeLists.txt` and generates files for a build system, such as Make or Ninja. That build system then compiles and links.
 
-
+```bash
+cmake -B build -DCMAKE_BUILD_TYPE=Release   # configure: generate into build/
+cmake --build build -j                      # build, whatever the generator is
+```
 
 :::tip
 
-to learn more about make, [this](https://makefiletutorial.com/) link is the best reference. Make is a very powerful tool that can be used beyond build C++ files.
+To learn Make itself, [this tutorial](https://makefiletutorial.com/) is the best reference. Make is useful well beyond C++.
 
 :::
 
-CMake actually can also generate files for other build systems beyond make (ex: ninja). Ideally, you can build a CMake project independently from the underlaying build system, with this command:
-
-```bash
-cmake --build .
-```
-
-
-
-## Install & Unisntall
-
-#### Install
-
-Once a project is built, it can be installed using:
-
-```bash
-make install
-```
-
-installation is basically copying build targets (shared libraries, or executables, etc..) to locations where compilers use when they search for libraries. In linux for example one of the locations is:
-
-```
-/usr/local/lib/
-```
-
-it also copies header files. Example locations:
-
-```bash
-/usr/local/include/
-```
-
-
-
-#### Uninstall
-
-Some projects add an uninstall target in the generated make files, so you can simply do the following:
-
-```bash
-make uninstall
-```
-
-
-
-if `uninstall` target is not added. You would need to remove added files manually. To get a list of all the files that were added, check the `install_manifest.txt` file. It shows a list of all the files that were added
-
-
-
-:::note
-
-In all operating systems, installation is about copying libraries and executables to the system, and sometimes also involves defining environment variables. In windows this is also the case. The developer must ensure that all necessary dependencies are present on any machine that has the target os installed. Shipping software :ship: :rocket:
-
-:::
-
-##  Example
+## Example
 
 ```cmake
-cmake_minimum_required(VERSION 3.5.1)  # cmake version
-project(exmaple)  # every cmake project should have a name
-set(CMAKE_CXX_STANDARD 17)  # set CMAKE_CXX_STANDARD environment variable
+cmake_minimum_required(VERSION 3.16)
+project(example LANGUAGES CXX)
 
-add_executable(example src/vect_add_one.cpp src/main.cpp src/increment_and_sum.cpp)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+add_library(math src/increment_and_sum.cpp src/vect_add_one.cpp)
+target_include_directories(math PUBLIC include)
+
+add_executable(example src/main.cpp)
+target_link_libraries(example PRIVATE math)
 ```
 
-- `CMAKE_CXX_STANDARD` environment variable is used by the compiler to select the C++ standard
+- `CMAKE_CXX_STANDARD` is a CMake variable that selects the C++ standard.
+- The order of source files does not matter. The linker finds `main()` among them.
+- Set properties per target (`target_*`), not globally (`include_directories`).
 
-- `add_executable`: the order of `.cpp` files does not matter, compiler will search in this pool of source files for `main()` function. It will search for implementations in this pool. So order does not matter. 
+| Keyword | Used by the target | Passed on to what links to it |
+| --- | --- | --- |
+| `PRIVATE` | yes | no |
+| `INTERFACE` | no | yes |
+| `PUBLIC` | yes | yes |
+
+## Install and uninstall
+
+```bash
+sudo cmake --install build     # or: sudo make install
+```
+
+Installing means copying the build results to where compilers and the system look for them. On Linux, the default is:
+
+- `/usr/local/lib/` for libraries
+- `/usr/local/include/` for headers
+- `/usr/local/bin/` for executables
+
+Change it with `-DCMAKE_INSTALL_PREFIX=<path>` when configuring.
+
+To uninstall, some projects provide `make uninstall`. Otherwise, delete the files listed in `build/install_manifest.txt`.
