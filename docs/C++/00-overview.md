@@ -25,6 +25,8 @@ Recap notes, organized to follow Udacity's [C++ Nanodegree](https://www.udacity.
 
 Projects: OpenStreetMap route planner (A*), Linux system monitor (OOP), chatbot (smart pointers and move semantics), traffic simulation (concurrency).
 
+For naming and formatting, see the [style cheat sheet](./06-style.md).
+
 ## Rules worth remembering
 
 - Initialize with `{}`: it rejects narrowing conversions.
