@@ -25,8 +25,30 @@ void example() {
 }
 ```
 
-- Define templates in the **header**: the compiler needs the body wherever it is used.
+- Define templates in the **header** by default: the compiler needs the body wherever it is used.
+- A `.cpp` file works only if you list every type there (`template class Buffer<int, 8>;`). Other types then fail to link. It is worth it to hide the implementation or to compile faster.
 - Class template arguments can be deduced from the constructor: `std::vector v{1, 2, 3};` (C++17).
+
+## Accept any callback and any time unit
+
+Make the types template parameters, and the compiler deduces them from the call. `create_wall_timer` in ROS 2 is defined this way.
+
+```cpp
+template <typename Rep, typename Period, typename Callback>
+void run_after(std::chrono::duration<Rep, Period> delay, Callback callback) {
+    std::this_thread::sleep_for(delay);
+    callback();
+}
+
+void example() {
+    using namespace std::chrono_literals;
+    run_after(100ms, [] { std::cout << "lambda\n"; });
+    run_after(0.5s, [] { std::cout << "another unit\n"; });
+}
+```
+
+- `Callback` can be anything callable: a lambda, a function or a `std::function`. Each lambda has its own type, so only a template can take it as is.
+- `Rep` is the number type that stores the tick count (`int64_t`, `double`). `Period` is the length of one tick (`std::milli` is 1/1000 s).
 
 ## Specialization
 
