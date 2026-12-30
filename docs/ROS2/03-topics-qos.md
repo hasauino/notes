@@ -37,6 +37,14 @@ Avoid the non-const `Msg::SharedPtr` seen in many older tutorials. It is depreca
 
 ## Quality of Service
 
+Three settings matter most:
+
+| Setting | Options | Meaning |
+| --- | --- | --- |
+| Reliability | `reliable()`, `best_effort()` | Resend lost messages, or drop them |
+| Durability | `durability_volatile()`, `transient_local()` | Late subscribers get only new messages, or also the stored ones |
+| History depth | `QoS(N)` | How many messages to keep before dropping the oldest |
+
 The number in `create_publisher("chatter", 10)` is shorthand for a full QoS profile: keep the last 10 messages, reliable, volatile. Write the profile out when you need something else:
 
 ```cpp
@@ -48,6 +56,16 @@ auto latched = rclcpp::QoS(1).transient_local();
 map_pub_ = create_publisher<nav_msgs::msg::OccupancyGrid>("map", latched);
 ```
 
+Which profile to use:
+
+| Data | Profile | Settings |
+| --- | --- | --- |
+| Commands, odometry, most topics | `10` | Reliable, volatile, keep last 10 |
+| Lidar, cameras, IMU | `rclcpp::SensorDataQoS()` | Best effort, volatile, keep last 5 |
+| Maps, `robot_description` | `rclcpp::QoS(1).transient_local()` | Reliable, transient local, keep last 1 |
+
+### Compatibility
+
 A subscription may ask for less than the publisher offers, never for more. Two combinations therefore **do not connect**:
 
 - The publisher is best effort and the subscription is reliable.
@@ -55,4 +73,15 @@ A subscription may ask for less than the publisher offers, never for more. Two c
 
 The first catches most ROS 1 users: a camera driver publishes with best effort, your subscription uses the reliable default, and no data arrives. The only hint is a log warning about “incompatible QoS”.
 
-Run `ros2 topic info -v /image` to see the QoS on both sides. For latching, remember that **both** sides must ask for transient local.
+Run `ros2 topic info -v /image` to see the QoS on both sides. History depth does not have to match.
+
+### Volatile vs transient local
+
+Durability decides what a subscription gets when it joins **after** a message was published. Say a map server publishes once, and your node starts five seconds later:
+
+- **Volatile** (default): the publisher keeps nothing for late subscribers, so your node gets no map until the next publish. Use it for continuous data such as scans, odometry and `cmd_vel`, where an old message is useless or even harmful.
+- **Transient local**: the publisher stores its last N messages (N is the history depth) and sends them when your node connects. Use it for data that is published rarely and stays valid, such as maps, `robot_description` and `/tf_static`.
+
+For latching, remember that **both** sides must ask for transient local. A volatile subscription still connects to a transient local publisher, but does not get the stored messages.
+
+The messages live in the publisher’s own memory, so they are gone once that node exits.
